@@ -1,0 +1,58 @@
+"""Offline Lean 4 Finite-Volume CHT conservation, TPFA baffle, and IEEE-754 binary64 Higham certificate tools."""
+from __future__ import annotations
+
+from .lean4_certs import (
+    ORX_FV_KERNEL_PRELUDE_PATH,
+    load_orx_fv_kernel_prelude,
+    orx_fv_kernel_prelude_sha256,
+)
+from .lean4_fv_cht_checker import (
+    ALLOWED_ORX_LEAN4_AXIOMS,
+    BINARY64_INV_UNIT_ROUNDOFF,
+    ChtCoupledBaffleSpec,
+    DESLOPX_EVIDENCE_RECEIPT_SCHEMA,
+    FvInteriorFaceSpec,
+    ORX_FV_CHECKER_METHOD,
+    ORX_FV_CHECKER_PRODUCER,
+    ORX_FV_WITNESS_SCHEMA,
+    OrxFvCertError,
+    OrxFvKernelOutcome,
+    TwoMeshGciCeilingSpec,
+    Binary64ExactDyadic,
+    audit_orx_lean4_axioms,
+    audit_orx_lean4_source,
+    compile_cht_tpfa_baffle_certificate,
+    compile_fv_conservation_and_higham_certificate,
+    compile_two_mesh_gci_ceiling_certificate,
+    decode_binary64_exact,
+    higham_gamma_q,
+    run_orx_lean4_kernel,
+    verify_orx_fv_cht_and_issue_receipt,
+)
+
+__all__ = [
+    "ALLOWED_ORX_LEAN4_AXIOMS",
+    "BINARY64_INV_UNIT_ROUNDOFF",
+    "Binary64ExactDyadic",
+    "ChtCoupledBaffleSpec",
+    "DESLOPX_EVIDENCE_RECEIPT_SCHEMA",
+    "FvInteriorFaceSpec",
+    "ORX_FV_CHECKER_METHOD",
+    "ORX_FV_CHECKER_PRODUCER",
+    "ORX_FV_KERNEL_PRELUDE_PATH",
+    "ORX_FV_WITNESS_SCHEMA",
+    "OrxFvCertError",
+    "OrxFvKernelOutcome",
+    "TwoMeshGciCeilingSpec",
+    "audit_orx_lean4_axioms",
+    "audit_orx_lean4_source",
+    "compile_cht_tpfa_baffle_certificate",
+    "compile_fv_conservation_and_higham_certificate",
+    "compile_two_mesh_gci_ceiling_certificate",
+    "decode_binary64_exact",
+    "higham_gamma_q",
+    "load_orx_fv_kernel_prelude",
+    "orx_fv_kernel_prelude_sha256",
+    "run_orx_lean4_kernel",
+    "verify_orx_fv_cht_and_issue_receipt",
+]
