@@ -305,8 +305,8 @@ def load_cht_study_spec(data: Mapping[str, Any]) -> CHTStudySpec:
     if len({inlet_patch, outlet_patch, wall_patch}) != 3:
         raise CHTCompilerError("inlet_patch, outlet_patch, and wall_patch must be distinct.")
 
-    ambient_c = _dec(af_raw.get("ambient_temp_c", "25"), "ambient_temp_c")
-    if ambient_c + KELVIN_OFFSET <= 0:
+    t_ambient = _dec(af_raw.get("ambient_temp_c", "25"), "ambient_temp_c")
+    if t_ambient + KELVIN_OFFSET <= 0:
         raise CHTCompilerError("ambient_temp_c must be above absolute zero (-273.15 degC).")
 
     flow_raw = af_raw.get("inlet_flow_m3_s")
@@ -366,10 +366,10 @@ def load_cht_study_spec(data: Mapping[str, Any]) -> CHTStudySpec:
         kappa = _dec(item.get("kappa_w_mk"), f"{reg_id}.kappa_w_mk", positive=True)
         rho = _dec(item.get("rho_kg_m3", "2700"), f"{reg_id}.rho_kg_m3", positive=True)
         cp = _dec(item.get("cp_j_kgk", "900"), f"{reg_id}.cp_j_kgk", positive=True)
-        max_tc = _dec(item.get("max_temp_c"), f"{reg_id}.max_temp_c", positive=True)
-        if max_tc <= ambient_c:
+        t_max_comp = _dec(item.get("max_temp_c"), f"{reg_id}.max_temp_c", positive=True)
+        if t_max_comp <= t_ambient:
             raise CHTCompilerError(
-                f"{reg_id}.max_temp_c ({max_tc}) must exceed ambient_temp_c ({ambient_c})."
+                f"{reg_id}.max_temp_c ({t_max_comp}) must exceed ambient_temp_c ({t_ambient})."
             )
 
         mon_mode = item.get("monitor_mode", "vol_max")
@@ -401,7 +401,7 @@ def load_cht_study_spec(data: Mapping[str, Any]) -> CHTStudySpec:
                 kappa_w_mk=kappa,
                 rho_kg_m3=rho,
                 cp_j_kgk=cp,
-                max_temp_c=max_tc,
+                max_temp_c=t_max_comp,
                 monitor_mode=mon_mode,
                 monitor_patch=mon_patch,
                 tim_thickness_m=tim_t,
@@ -422,7 +422,7 @@ def load_cht_study_spec(data: Mapping[str, Any]) -> CHTStudySpec:
             inlet_patch=inlet_patch,
             outlet_patch=outlet_patch,
             wall_patch=wall_patch,
-            ambient_temp_c=ambient_c,
+            ambient_temp_c=t_ambient,
             inlet_flow_m3_s=inlet_flow,
             inlet_velocity_xyz_m_s=inlet_vel,
             max_pressure_drop_pa=max_dp,
@@ -621,7 +621,8 @@ def _render_control_dict(spec: CHTStudySpec) -> str:
                 "    }"
             )
         else:
-            assert comp.monitor_patch is not None
+            if comp.monitor_patch is None:
+                raise CHTCompilerError(f"{comp.region_id}: monitor_patch required for patch_max.")
             fn_blocks.append(
                 f"    temp_{comp.region_id}\n    {{\n"
                 "        type            surfaceFieldValue;\n"
@@ -833,7 +834,8 @@ def _write_fluid_initial_fields(case_dir: Path, spec: CHTStudySpec, t_amb_k: str
             "        value           uniform (0 0 0);\n    }"
         )
     else:
-        assert af.inlet_velocity_xyz_m_s is not None
+        if af.inlet_velocity_xyz_m_s is None:
+            raise CHTCompilerError("airflow.inlet_velocity_xyz_m_s required when volumetric flow is unset.")
         vx, vy, vz = (_fmt_dec(v) for v in af.inlet_velocity_xyz_m_s)
         inlet_u = (
             f"    {af.inlet_patch}\n    {{\n"

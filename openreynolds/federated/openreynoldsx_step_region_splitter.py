@@ -705,7 +705,8 @@ def match_solids_to_regions(
                 if math.hypot(sx - tx, sy - ty, sz - tz) <= tol:
                     hits.append(sol)
         else:
-            assert sel.bbox_contains_m is not None
+            if sel.bbox_contains_m is None:
+                raise STEPSplitError(f"Region {sel.region_id!r} missing bbox_contains_m selector.")
             px, py, pz = (float(c) for c in sel.bbox_contains_m)
             for sol in solids:
                 x0, y0, z0 = sol.bbox_min_m
